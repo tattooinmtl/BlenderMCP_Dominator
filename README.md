@@ -81,38 +81,26 @@ blender_addon_mcp/
 
 ---
 
-## Install
-
-### 1. Install the Blender add-on
+## Quickstart
 
 ```powershell
-# from the repo root
+# 1. Clone the repository
+git clone https://github.com/tattooinmtl/Minimax_Blender_MCP.git
+cd Minimax_Blender_MCP
+
+# 2. Install the Blender add-on
 pwsh ./scripts/install_addon.ps1
-```
 
-This zips `addon/blender_mcp_addon/` and copies it to
-`%APPDATA%\Blender Foundation\Blender\5.2\scripts\addons\`.
-In Blender: **Edit → Preferences → Add-ons → Install…** and pick the zip
-(or enable `Developer → Reload Scripts` after a symlink install).
-
-Open the add-on's preferences panel and:
-1. Set the **port** (default `8765`).
-2. Optionally set an **auth token** (recommended if you bind to a non-loopback
-   interface; the add-on defaults to `127.0.0.1` only).
-3. Click **Start Server**.
-
-You should see `MCP server listening on http://127.0.0.1:8765/mcp` in the
-console.
-
-### 2. Install the MiniMax plugin
-
-```powershell
+# 3. Install the MiniMax connector plugin
 pwsh ./scripts/install_connector.ps1
 ```
 
-This copies `connector/` into
-`C:/Users/<you>/.minimax/plugins/blender-mcp/`. MiniMax Code auto-discovers
-local plugins — no restart needed.
+### 4. Enable in Blender
+1. Open Blender.
+2. Go to **Edit → Preferences → Add-ons**.
+3. Search for **"Blender MCP"** and check the box to enable it.
+4. Set the port (default `8765`) and click **Start Server** (or start it from the 3D Viewport sidebar under the **Blender MCP** tab).
+5. You will see `[Blender MCP] Server listening on http://127.0.0.1:8765/mcp` in the console.
 
 ### 3. Verify
 
