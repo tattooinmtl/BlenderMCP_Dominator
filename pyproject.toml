@@ -1,0 +1,60 @@
+[project]
+name = "blender-mcp-addon"
+version = "0.1.0"
+description = "Blender 5.2 LTS add-on that exposes bpy operations over MCP (Streamable HTTP)."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.11"
+authors = [
+    { name = "Tattoo / MiniMax" }
+]
+keywords = ["blender", "mcp", "model-context-protocol", "3d", "minimax"]
+
+# Intentionally empty: the add-on runs inside Blender's bundled Python and
+# must not depend on third-party packages. Development tooling (lint, type
+# check, test) is installed by devs in a separate venv.
+dependencies = []
+
+[project.optional-dependencies]
+dev = [
+    "ruff>=0.5.0",
+    "mypy>=1.10.0",
+    "pytest>=8.0.0",
+    "types-requests",
+]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+package-dir = { "" = "addon" }
+
+[tool.setuptools.packages.find]
+where = ["addon"]
+include = ["blender_mcp_addon*"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+extend-exclude = ["build", "dist", ".venv"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "N", "SIM", "RUF"]
+ignore = [
+    "E501",  # line length handled by formatter
+    "B008",  # function calls in defaults are common in Blender add-ons
+]
+
+[tool.mypy]
+python_version = "3.11"
+strict = false
+ignore_missing_imports = true
+# `bpy` is a Blender-bundled module; not available in the dev venv.
+[[tool.mypy.overrides]]
+module = ["bpy", "bpy_types", "bl_ui", "mathutils"]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+testpaths = ["addon/tests"]
+addopts = "-v --tb=short"
