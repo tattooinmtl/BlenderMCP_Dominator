@@ -13,9 +13,9 @@ MCP server listening on http://127.0.0.1:8765/mcp
 
 ## 2. Ask the agent
 
-In a MiniMax Code chat:
+In any MCP client:
 
-> Use the blender connector. First call `scene_info` and tell me what's
+> Use the blender server. First call `scene_info` and tell me what's
 > already in the scene. Then build a quick still life: a red metallic
 > sphere on a glossy black plane, with a single sun light. Finally render
 > frame 1 to `./build/still_life.png`.

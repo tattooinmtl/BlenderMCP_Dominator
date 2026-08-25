@@ -13,7 +13,7 @@ htmlcov/
 build/
 dist/
 
-# Node (MiniMax Plugin V1)
+# Node
 node_modules/
 npm-debug.log*
 yarn-debug.log*

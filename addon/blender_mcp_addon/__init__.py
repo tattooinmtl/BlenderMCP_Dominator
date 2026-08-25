@@ -32,7 +32,7 @@ if TYPE_CHECKING:
 
 bl_info = {
     "name": "Blender MCP",
-    "author": "Tattoo / MiniMax",
+    "author": "Tattoo",
     "version": (0, 4, 0),
     "blender": (4, 0, 0),
     "location": "View3D > Sidebar > Blender MCP",

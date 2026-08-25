@@ -1,32 +1,28 @@
-# Blender MCP — MiniMax Connector for Blender 5.2 LTS
+# Blender MCP — Streamable-HTTP bridge for Blender 5.2 LTS
 
-A Model Context Protocol bridge that lets MiniMax Code (and any MCP client) drive
-**Blender 5.2 LTS** through natural language. Ships as two artifacts:
+A Model Context Protocol bridge that lets any MCP client (Antigravity,
+Cursor, Claude Desktop, VS Code 1.101+, MiniMax Code, Windsurf, Continue,
+Cline, OpenCode, Codex, MCP Inspector, …) drive **Blender 5.2 LTS**
+through natural language.
 
-| Artifact | What it is | Where it lives |
-| --- | --- | --- |
-| **Blender add-on** | Python add-on that runs an MCP Streamable-HTTP server inside Blender on a background thread | `addon/blender_mcp_addon/` → installed into Blender |
-| **MiniMax Plugin V1** | Local MiniMax Code plugin that connects to the running Blender MCP server and exposes its tools to the agent | `connector/` → installed into `C:/Users/.../.minimax/plugins/blender-mcp/` |
-
-The Blender add-on is the source of truth for Blender-side state. The MiniMax
-plugin is a thin client that calls the add-on's HTTP endpoint — no Python
-process is spawned on the MiniMax side, so there's no port-leak or lifecycle
-mess.
+The add-on runs an MCP Streamable-HTTP server inside Blender on a
+background thread. The client just points at it — no subprocess is
+spawned, no socket pair to babysit.
 
 ---
 
 ## Why this shape
 
-* **Single install path inside Blender** — the MCP server runs in-process
-  using `bpy`, so there's no `uvx`/`pipx` dance and no socket pair to keep
-  in sync.
-* **Streamable HTTP on localhost** — works with any modern MCP client
-  (MiniMax Code, Claude Desktop, Cursor) and survives Blender restarts.
-* **Hand-rolled MCP server in the add-on** — Blender 5.2 LTS bundles Python
-  3.13 with no external packages by default. A ~300-line MCP server is more
-  portable than dragging in `mcp[cli]` and editing `sys.path`.
-* **MiniMax Plugin V1 with `streamable-http` capability** — the plugin
-  doesn't spawn anything; it just points at the Blender add-on's endpoint.
+* **Single install path inside Blender.** The MCP server runs in-process
+  using `bpy`, so there's no `uvx`/`pipx` dance and no socket pair to
+  keep in sync.
+* **Streamable HTTP on localhost.** Works with every modern MCP client.
+* **Hand-rolled MCP server in the add-on.** Blender 5.2 LTS bundles
+  Python 3.13 with no external packages by default. A ~300-line MCP
+  server is more portable than dragging in `mcp[cli]` and editing
+  `sys.path`.
+* **Client-agnostic.** No proprietary plugin format. Any MCP client
+  that can hit an HTTP endpoint (or a stdio proxy that does) works.
 
 ---
 
@@ -40,8 +36,7 @@ blender_addon_mcp/
 ├── .gitignore
 ├── addon/
 │   └── blender_mcp_addon/         ← zips into a Blender-installable .zip
-│       ├── __init__.py            ← bl_info, register/unregister
-│       ├── preferences.py         ← AddOnPreferences (port, auth token, autostart)
+│       ├── __init__.py            ← bl_info, register/unregister, preferences
 │       ├── server/
 │       │   ├── __init__.py
 │       │   ├── mcp_server.py      ← MCP protocol (initialize, tools/list, tools/call, ping)
@@ -59,17 +54,13 @@ blender_addon_mcp/
 │           ├── __init__.py
 │           ├── bpy_helpers.py     ← bpy → JSON serialization
 │           └── safe_eval.py       ← ast-validated code execution
-├── connector/                     ← MiniMax Plugin V1 source
-│   ├── .minimax-plugin/
-│   │   └── plugin.json
-│   ├── servers/
-│   │   └── blender.mcp.json       ← streamable-http → http://127.0.0.1:8765/mcp
-│   ├── icon.png                   ← category icon (Design / 3D)
-│   └── README.md
 ├── scripts/
 │   ├── install_addon.ps1          ← zip and install into Blender
-│   └── install_connector.ps1      ← copy connector into ~/.minimax/plugins/
+│   ├── blender_mcp_proxy.js       ← optional stdio/socket ↔ HTTP bridge for
+│   │                                Antigravity builds that don't accept `url`
+│   └── start_blender_mcp_bridge.ps1  ← start/stop/status lifecycle for the bridge
 ├── examples/
+│   ├── mcp-configs.md             ← copy-paste configs for every major MCP client
 │   ├── basic_scene.md
 │   ├── material_setup.md
 │   └── render_workflow.md
@@ -83,32 +74,59 @@ blender_addon_mcp/
 
 ## Quickstart
 
+### 1. Install the add-on
+
 ```powershell
-# 1. Clone the repository
-git clone https://github.com/tattooinmtl/Minimax_Blender_MCP.git
-cd Minimax_Blender_MCP
+# clone
+git clone https://github.com/tattooinmtl/Blender_MCP.git
+cd Blender_MCP
 
-# 2. Install the Blender add-on
+# install the add-on into every Blender version on this machine
 pwsh ./scripts/install_addon.ps1
-
-# 3. Install the MiniMax connector plugin
-pwsh ./scripts/install_connector.ps1
 ```
 
-### 4. Enable in Blender
+### 2. Enable the server in Blender
+
 1. Open Blender.
-2. Go to **Edit → Preferences → Add-ons**.
-3. Search for **"Blender MCP"** and check the box to enable it.
-4. Set the port (default `8765`) and click **Start Server** (or start it from the 3D Viewport sidebar under the **Blender MCP** tab).
-5. You will see `[Blender MCP] Server listening on http://127.0.0.1:8765/mcp` in the console.
+2. **Edit → Preferences → Add-ons** → search "Blender MCP" → check the box.
+3. Set the port (default `8765`) and click **Start Server** (or use the
+   **Blender MCP** panel in the 3D Viewport sidebar).
+4. The console should print:
+   ```
+   [Blender MCP] Server listening on http://127.0.0.1:8765/mcp
+   ```
 
-### 3. Verify
+### 3. Wire up your MCP client
 
-In a MiniMax Code chat, ask:
+Pick the client you use and paste the matching snippet from
+[`examples/mcp-configs.md`](examples/mcp-configs.md). The Antigravity
+`url` form is the simplest:
 
-> Use the blender connector: list the first 5 objects in the current scene.
+```json
+{
+  "mcpServers": {
+    "blender": { "url": "http://127.0.0.1:8765/mcp" }
+  }
+}
+```
 
-You should see the agent call `tools/list` against your running Blender.
+Snippets for Cursor, Claude Desktop, VS Code, MiniMax Code, Windsurf,
+Continue, Cline, and the MCP Inspector are all in that file.
+
+### 4. Verify
+
+In any MCP client chat:
+
+> Use the blender server: ping.
+
+You should see the agent call `tools/call` on `ping` and report an empty
+successful result. From a terminal:
+
+```powershell
+curl -s -X POST http://127.0.0.1:8765/mcp `
+  -H "Content-Type: application/json" `
+  -d '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2024-11-05","capabilities":{},"clientInfo":{"name":"probe","version":"0"}}}'
+```
 
 ---
 
@@ -133,10 +151,6 @@ You should see the agent call `tools/list` against your running Blender.
 | `screenshot_viewport` | Capture the current viewport | no |
 | `execute_python` | Run arbitrary `bpy` code (guarded by ast validation) | no |
 | `ping` | Health check | yes |
-
-The MiniMax plugin also ships a **Skill** (`blender-mcp-quickstart`) that
-gives the agent an at-a-glance tool index, safety rules, and common
-recipes. Read it before doing non-trivial work.
 
 See [`docs/tools_reference.md`](docs/tools_reference.md) for the full schema
 and examples.
