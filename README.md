@@ -130,6 +130,25 @@ curl -s -X POST http://127.0.0.1:8765/mcp `
 
 ---
 
+## BlenderMCP Dominator Bundle
+
+This repository also ships the full DomiNations/OpenCivilizations project nested inside the add-on as `blender_mcp_addon/dominator/`.
+
+Additional tools:
+
+| Tool | Purpose |
+|------|---------|
+| `dominator_health_check` | Verify add-on, bundle, MCP endpoint, Node/npm, MongoDB, Redis |
+| `dominator_setup_scene` | Configure a Dominator render scene |
+| `dominator_build_unit` | Build a procedural unit (e.g. `ranged_shooter`) |
+| `dominator_build_building` | Build a procedural building (`wall`, `town_center`) |
+| `dominator_render_asset` | Render the scene to PNG |
+| `dominator_list_units` | List unit builders |
+| `dominator_list_buildings` | List building builders |
+| `dominator_apply_nation_palette` | Apply a nation material palette |
+
+---
+
 ## Tools exposed
 
 | Tool | Purpose | Read-only |

@@ -144,3 +144,15 @@ If your client doesn't support `headers`, use the Antigravity bridge
 (`scripts/blender_mcp_proxy.js`) and set `BLENDER_MCP_TOKEN=<token>`
 in the environment before launching it — the bridge injects the header
 on every request.
+
+### BlenderMCP Dominator (Antigravity)
+
+```json
+{
+  "mcpServers": {
+    "blender-dominator": {
+      "url": "http://127.0.0.1:8765/mcp"
+    }
+  }
+}
+```

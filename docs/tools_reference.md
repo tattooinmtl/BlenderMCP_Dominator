@@ -228,4 +228,70 @@ to a fresh server.
     "screenshot_viewport", "set_material", "set_texture", "transform_object"
   ]
 }
+
+# Dominator Tools
+
+## `dominator_health_check`
+
+Full-stack health check.
+
+**Input:** none
+
+**Output:** `{"overall": "ok|degraded|fail", "checks": [...]}`
+
+## `dominator_setup_scene`
+
+Set up a clean Dominator render scene.
+
+**Input:** `{"resolution": 512, "samples": 256, "age": "medieval"}`
+
+**Output:** `{age, resolution, samples, materials}`
+
+## `dominator_build_unit`
+
+Build a procedural unit.
+
+**Input:** `{"unit": "ranged_shooter", "nation": null, "age": "medieval"}`
+
+**Output:** `{unit, age, nation, armature}`
+
+## `dominator_list_units`
+
+List available unit builders.
+
+**Input:** none
+
+**Output:** `{"units": ["ranged_shooter"]}`
+
+## `dominator_build_building`
+
+Build a procedural building.
+
+**Input:** `{"building": "wall", "nation": null, "age": "medieval"}`
+
+**Output:** `{building, age, nation}`
+
+## `dominator_list_buildings`
+
+List available building builders.
+
+**Input:** none
+
+**Output:** `{"buildings": ["wall", "town_center"]}`
+
+## `dominator_apply_nation_palette`
+
+Apply a nation palette to materials.
+
+**Input:** `{"nation": "romans"}`
+
+**Output:** `{nation, materials_updated}`
+
+## `dominator_render_asset`
+
+Render the current scene to a PNG.
+
+**Input:** `{"output_path": "/absolute/path.png"}`
+
+**Output:** `{path, format}`
 ```
