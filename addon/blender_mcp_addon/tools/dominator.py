@@ -51,7 +51,7 @@ def _check_dominator_tree() -> dict[str, Any]:
 
 
 def _get_mcp_endpoint() -> str:
-    from ..server import get_server
+    from .. import get_server
 
     server = get_server()
     if server and server.endpoint:
