@@ -30,8 +30,24 @@ if (Test-Path $zipPath) {
     Remove-Item $zipPath -Force
 }
 
-# Create zip archive directly
-Compress-Archive -Path (Join-Path $addonSrc "*") -DestinationPath $zipPath -Force
+# Stage a clean copy of the add-on, excluding dev/build artifacts
+$staging = Join-Path $buildDir "staging"
+if (Test-Path $staging) {
+    Remove-Item $staging -Recurse -Force
+}
+New-Item -ItemType Directory -Path $staging | Out-Null
+Copy-Item -Path (Join-Path $addonSrc "*") -Destination $staging -Recurse -Force
+
+Get-ChildItem -Path $staging -Recurse -Directory |
+    Where-Object { $_.Name -in @("node_modules", ".git", "dist", "build", "__pycache__") } |
+    ForEach-Object { Remove-Item $_.FullName -Recurse -Force }
+
+Get-ChildItem -Path $staging -Recurse -File |
+    Where-Object { $_.Name -like ".env*" -or $_.Name -eq ".gitignore" } |
+    ForEach-Object { Remove-Item $_.FullName -Force }
+
+# Create zip archive from the cleaned staging copy
+Compress-Archive -Path (Join-Path $staging "*") -DestinationPath $zipPath -Force
 Write-Host "Built: $zipPath"
 
 # Discover Blender versions in AppData
@@ -48,7 +64,7 @@ if (Test-Path $blenderRoot) {
             Remove-Item -Path $destDir -Recurse -Force -ErrorAction SilentlyContinue
         }
         New-Item -ItemType Directory -Path $destDir -Force | Out-Null
-        Copy-Item -Path (Join-Path $addonSrc "*") -Destination $destDir -Recurse -Force
+        Copy-Item -Path (Join-Path $staging "*") -Destination $destDir -Recurse -Force
         Copy-Item -Path $zipPath -Destination (Join-Path $addonsDir "blender_mcp_addon.zip") -Force
         Write-Host "Installed to Blender $($vDir.Name): $destDir"
     }
