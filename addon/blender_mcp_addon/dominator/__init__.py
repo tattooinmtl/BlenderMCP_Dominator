@@ -1,0 +1,1 @@
+"""BlenderMCP Dominator — bundled DomiNations/OpenCivilizations assets and code."""
