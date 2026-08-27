@@ -12,6 +12,7 @@ from __future__ import annotations
 from . import (
     assets,
     code,
+    dominator,
     info,
     materials,
     modifiers,
@@ -23,6 +24,7 @@ from . import (
 __all__ = (
     "assets",
     "code",
+    "dominator",
     "info",
     "materials",
     "modifiers",
