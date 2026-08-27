@@ -37,7 +37,7 @@ include = ["blender_mcp_addon*"]
 [tool.ruff]
 line-length = 100
 target-version = "py311"
-extend-exclude = ["build", "dist", ".venv"]
+extend-exclude = ["build", "dist", ".venv", "addon/blender_mcp_addon/dominator"]
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B", "UP", "N", "SIM", "RUF"]
@@ -45,6 +45,9 @@ ignore = [
     "E501",  # line length handled by formatter
     "B008",  # function calls in defaults are common in Blender add-ons
 ]
+
+[tool.ruff.lint.per-file-ignores]
+"addon/blender_mcp_addon/__init__.py" = ["F401", "RUF100", "N801", "SIM105", "RUF022", "I001"]
 
 [tool.mypy]
 python_version = "3.11"

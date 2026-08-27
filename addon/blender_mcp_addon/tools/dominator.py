@@ -14,7 +14,6 @@ import bpy
 
 from ..server import mcp, run_on_main
 
-
 # ---------------------------------------------------------------------------
 # Paths
 # ---------------------------------------------------------------------------
@@ -70,7 +69,7 @@ def _check_mcp_endpoint(endpoint: str) -> dict[str, Any]:
         with urllib.request.urlopen(req, timeout=2) as resp:
             data = json.loads(resp.read().decode())
         return {"name": "mcp_endpoint", "status": "ok", "endpoint": endpoint, "response": data}
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         return {"name": "mcp_endpoint", "status": "fail", "endpoint": endpoint, "error": str(exc)}
 
 
@@ -80,7 +79,7 @@ def _check_command(name: str, cmd: list[str]) -> dict[str, Any]:
         if result.returncode == 0:
             return {"name": name, "status": "ok", "version": result.stdout.strip().splitlines()[0]}
         return {"name": name, "status": "unreachable", "error": result.stderr.strip() or result.stdout.strip()}
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         return {"name": name, "status": "unreachable", "error": str(exc)}
 
 
@@ -88,7 +87,7 @@ def _check_socket(name: str, host: str, port: int) -> dict[str, Any]:
     try:
         with socket.create_connection((host, port), timeout=2):
             return {"name": name, "status": "ok", "host": host, "port": port}
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         return {"name": name, "status": "unreachable", "error": str(exc)}
 
 
@@ -120,8 +119,13 @@ def _dominator_health_check_impl() -> dict[str, Any]:
 # ---------------------------------------------------------------------------
 
 def _setup_scene_impl(resolution: int = 512, samples: int = 256, age: str = "medieval") -> dict[str, Any]:
-    from ..dominator.blender.lib.scene_setup import setup_scene, setup_camera, setup_lighting, add_shadow_catcher
     from ..dominator.blender.lib.materials import init_materials
+    from ..dominator.blender.lib.scene_setup import (
+        add_shadow_catcher,
+        setup_camera,
+        setup_lighting,
+        setup_scene,
+    )
 
     setup_scene(resolution=resolution, samples=samples)
     setup_camera(ortho_scale=12.0, target_z=2.2, elevation=30, azimuth=45, distance=20)
@@ -183,7 +187,7 @@ def _list_buildings_impl() -> dict[str, Any]:
 
 def _apply_nation_palette_impl(nation: str) -> dict[str, Any]:
     from ..dominator.blender.lib.materials import init_materials
-    from ..dominator.blender.lib.nation_palettes import apply_nation_palette, NATION_PALETTES
+    from ..dominator.blender.lib.nation_palettes import NATION_PALETTES, apply_nation_palette
 
     if nation not in NATION_PALETTES:
         raise ValueError(f"Unknown nation '{nation}'. Available: {', '.join(sorted(NATION_PALETTES))}.")

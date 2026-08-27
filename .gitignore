@@ -42,3 +42,6 @@ desktop.ini
 .env
 .env.local
 *.local
+
+# Agent workspace
+.superpowers/
